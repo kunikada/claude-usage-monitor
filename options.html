@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Usage Monitor 設定</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Claude Usage Monitor 設定</h1>
+      <p class="lead">拡張機能アイコンをクリックするとこの画面が開きます。</p>
+
+      <form id="settings-form">
+        <label for="slackWebhook">Slack Incoming Webhook URL</label>
+        <input
+          id="slackWebhook"
+          type="url"
+          placeholder="https://hooks.slack.com/services/..."
+          required
+        />
+
+        <label for="orgId">Claude 組織ID</label>
+        <input id="orgId" type="text" required />
+
+        <label for="threshold">通知しきい値 (%)</label>
+        <input id="threshold" type="number" min="1" max="100" step="1" required />
+
+        <label for="checkInterval">チェック間隔 (分)</label>
+        <input id="checkInterval" type="number" min="1" step="1" required />
+
+        <label for="cooldown">再通知までの待機時間 (分)</label>
+        <input id="cooldown" type="number" min="0" step="1" required />
+
+        <div class="actions">
+          <button type="submit">保存</button>
+          <button type="button" id="testNotifyButton" class="secondary">今すぐチェックして通知</button>
+          <span id="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>
