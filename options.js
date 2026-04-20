@@ -9,6 +9,8 @@ const SETTINGS_DEFAULTS = {
 const form = document.getElementById("settings-form");
 const status = document.getElementById("status");
 const testNotifyButton = document.getElementById("testNotifyButton");
+const cookieBadge = document.getElementById("cookieBadge");
+const loginLink = document.getElementById("loginLink");
 const DEBUG = true;
 
 const fields = {
@@ -35,6 +37,25 @@ function sendRuntimeMessage(message) {
       resolve(response);
     });
   });
+}
+
+async function checkCookieStatus() {
+  try {
+    const cookies = await chrome.cookies.getAll({ domain: "claude.ai" });
+    if (cookies.length > 0) {
+      cookieBadge.textContent = "ログイン済み";
+      cookieBadge.className = "badge badge--ok";
+      loginLink.hidden = true;
+    } else {
+      cookieBadge.textContent = "未ログイン";
+      cookieBadge.className = "badge badge--error";
+      loginLink.hidden = false;
+    }
+  } catch (e) {
+    cookieBadge.textContent = "確認失敗";
+    cookieBadge.className = "badge badge--error";
+    loginLink.hidden = false;
+  }
 }
 
 async function load() {
@@ -133,7 +154,10 @@ testNotifyButton.addEventListener("click", async () => {
   }
 });
 
-load().catch((e) => {
-  console.error("設定読み込み失敗:", e);
+Promise.all([
+  load(),
+  checkCookieStatus(),
+]).catch((e) => {
+  console.error("初期化失敗:", e);
   showStatus("設定の読み込みに失敗しました", true);
 });

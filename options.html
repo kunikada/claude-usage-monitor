@@ -11,6 +11,14 @@
       <h1>Claude Usage Monitor 設定</h1>
       <p class="lead">拡張機能アイコンをクリックするとこの画面が開きます。</p>
 
+      <section class="cookie-status">
+        <span class="cookie-label">Claude ログイン状態</span>
+        <span id="cookieBadge" class="badge">確認中…</span>
+        <a id="loginLink" href="https://claude.ai" target="_blank" class="login-link" hidden>
+          claude.ai でログイン →
+        </a>
+      </section>
+
       <form id="settings-form">
         <label for="slackWebhook">Slack Incoming Webhook URL</label>
         <input
