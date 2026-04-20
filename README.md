@@ -1,87 +1,88 @@
 # Claude Usage Monitor
 
-Claude.aiの使用量を監視し、しきい値を超えたらSlackに通知するChrome拡張機能。
+A Chrome extension that monitors Claude.ai usage and sends Slack notifications when usage exceeds a threshold.
 
-## 仕組み
+[日本語版 README](README.ja.md)
 
-バックグラウンド側のアラームで指定間隔ごとにチェックを起動し、Claude.aiタブ内で使用量APIを取得する。
-以下の2つの制限を監視し、どちらかがしきい値を超えたらSlackに通知する。
+## How It Works
 
-- **5時間制限** (`five_hour`) — 短期の使用量
-- **7日間制限** (`seven_day`) — 週次の使用量
+A background alarm triggers a usage check at the configured interval. The extension fetches usage data from the Claude.ai API within an open Claude.ai tab.
+It monitors the following two limits and sends a Slack notification when either exceeds the threshold:
 
-同じ項目はクールダウン時間内に再通知しない。
+- **5-hour limit** (`five_hour`) — short-term usage
+- **7-day limit** (`seven_day`) — weekly usage
 
-## セットアップ
+The same item will not trigger repeated notifications within the cooldown period.
 
-### 1. Slack Incoming Webhook URLを取得する
+## Setup
 
-1. [Slack API](https://api.slack.com/apps) にアクセス
-2. 「Create New App」→「From scratch」
-3. 「Incoming Webhooks」を有効化
-4. 「Add New Webhook to Workspace」でチャンネルを選択
-5. 発行されたURLをコピー（`https://hooks.slack.com/services/...`）
+### 1. Get a Slack Incoming Webhook URL
 
-### 2. Chromeに拡張機能を読み込む
+1. Go to [Slack API](https://api.slack.com/apps)
+2. Click "Create New App" → "From scratch"
+3. Enable "Incoming Webhooks"
+4. Click "Add New Webhook to Workspace" and select a channel
+5. Copy the generated URL (`https://hooks.slack.com/services/...`)
 
-1. このリポジトリの「Code → Download ZIP」でZIPをダウンロードして解凍する
-2. Chromeで `chrome://extensions/` を開く
-3. 右上の「デベロッパーモード」をONにする
-4. 「パッケージ化されていない拡張機能を読み込む」をクリック
-5. 解凍した `claude-usage-monitor` フォルダを選択
+### 2. Load the Extension in Chrome
 
-### 3. 設定ページを開いて入力する
+1. Download the ZIP from this repository via "Code → Download ZIP" and extract it
+2. Open `chrome://extensions/` in Chrome
+3. Enable "Developer mode" in the top-right corner
+4. Click "Load unpacked"
+5. Select the extracted `claude-usage-monitor` folder
 
-1. Chromeツールバーの拡張機能アイコンから **Claude Usage Monitor** をクリック
-2. ページ上部の **Claude ログイン状態** が「ログイン済み」になっていることを確認
-   - 「未ログイン」の場合は表示されるリンクから claude.ai にログインする
-3. 設定ページで以下を入力して保存
+### 3. Open the Settings Page and Configure
+
+1. Click **Claude Usage Monitor** from the Chrome toolbar extension icon
+2. Confirm that **Claude Login Status** at the top of the page shows "Logged in"
+   - If it shows "Not logged in", click the displayed link to log in to claude.ai
+3. Enter the following settings and save
    - Slack Incoming Webhook URL
-   - Claude 組織ID
-   - 通知しきい値 (%)
-   - チェック間隔 (分)
-   - 再通知までの待機時間 (分)
-4. 動作確認したい場合は、Claude.aiタブを開いた状態で
-   `今すぐチェックして通知` ボタンを押す
+   - Claude Organization ID
+   - Notification threshold (%)
+   - Check interval (minutes)
+   - Cooldown period (minutes)
+4. To test, open a Claude.ai tab and click the `Check and notify now` button
 
-## 設定ページの表示項目
+## Settings Page
 
-### ログイン状態
+### Login Status
 
-設定ページ上部に **Claude ログイン状態** が表示される。
+**Claude Login Status** is displayed at the top of the settings page.
 
-- **ログイン済み** — claude.ai のCookieが確認できた状態。通常通り使用できる
-- **未ログイン** — Cookieが見つからない状態。表示されるリンクから claude.ai にログインする
+- **Logged in** — claude.ai cookies are detected. The extension works normally
+- **Not logged in** — No cookies found. Click the displayed link to log in to claude.ai
 
-## カスタマイズ項目
+## Configuration Options
 
 - `Slack Incoming Webhook URL`
-  - 通知先チャンネル
-- `組織ID`
-  - Claudeの「設定」→「アカウント」タブに表示される組織ID
-- `通知しきい値 (%)`
-  - `1〜100`の整数。この値以上で通知
-- `チェック間隔 (分)`
-  - `1`以上の整数（分）。使用量取得の実行間隔
-- `再通知までの待機時間 (分)`
-  - `0`以上の整数（分）。同一項目の再通知を抑止する時間（`0`で抑止なし）
+  - Target channel for notifications
+- `Organization ID`
+  - Found in Claude's "Settings" → "Account" tab
+- `Notification threshold (%)`
+  - Integer from `1` to `100`. Notifications are sent when usage reaches this value
+- `Check interval (minutes)`
+  - Integer of `1` or more. How often to fetch usage data
+- `Cooldown period (minutes)`
+  - Integer of `0` or more. Suppresses re-notification for the same item (`0` disables cooldown)
 
-## ファイル構成
+## File Structure
 
 ```
 claude-usage-monitor/
-├── manifest.json   拡張機能の設定
-├── options.html    設定ページ
-├── options.css     設定ページのスタイル
-├── options.js      設定保存/読込
-├── content.js      Claude usage API取得・判定（claude.aiのタブ内で動作）
-└── background.js   定期実行制御（alarm）とSlack通知送信
+├── manifest.json   Extension configuration
+├── options.html    Settings page
+├── options.css     Settings page styles
+├── options.js      Settings save/load
+├── content.js      Fetches and evaluates Claude usage API (runs in claude.ai tab)
+└── background.js   Periodic execution control (alarm) and Slack notification sending
 ```
 
-## 注意事項
+## Notes
 
-- Claude.aiのタブが開いている間のみ使用量チェックできる
-- 複数タブを開いていても、チェックは設定間隔内で1回のみ実行される
-- Claude.aiページを開いた直後は、定期チェックを待たずに即時チェックが実行される
-- セッションが切れた場合（ログアウトなど）はAPIが失敗するが、エラーは出さず次回チェック時に自動リトライする
-- 通知ボタンは、Claude.aiタブが開いていてログイン済みのときに利用できる
+- Usage can only be checked while a Claude.ai tab is open
+- Even with multiple tabs open, the check runs only once per configured interval
+- An immediate check runs when a Claude.ai page is first opened, without waiting for the next scheduled check
+- If the session expires (e.g., logged out), the API call will fail silently and retry automatically on the next check
+- The notify button is available when a Claude.ai tab is open and the user is logged in
